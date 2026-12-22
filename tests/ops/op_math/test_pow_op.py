@@ -81,6 +81,27 @@ class TestConstructor:
         op_new = qp.pow(op, 2, lazy=False)
         qp.assert_equal(op_new, qp.Identity(op.wires))
 
+    @pytest.mark.parametrize("op_type", (qp.ops.Exp, qp.ops.op_math.Evolution))
+    def test_exp_and_evolution(self, op_type):
+        """Test that powers of Exp and Evolution scale the coefficient of the operator."""
+
+        op = op_type(qp.PauliX(0), 0.3)
+        expected = op_type(qp.PauliX(0), 0.6)
+
+        eager = qp.pow(op, 2, lazy=False)
+        qp.assert_equal(eager, expected)
+        assert qp.math.allclose(qp.matrix(eager), qp.matrix(op) @ qp.matrix(op))
+
+        decomp = qp.pow(op, 2).decomposition()
+        assert isinstance(decomp, list)
+        assert len(decomp) == 1
+        qp.assert_equal(decomp[0], expected)
+
+        qp.assert_equal(qp.pow(op, 2).simplify(), expected)
+
+        controlled = qp.pow(qp.ctrl(op, 1), 2, lazy=False)
+        qp.assert_equal(controlled, qp.ctrl(expected, 1))
+
     def test_simplify_with_pow_not_defined(self):
         """Test the simplify method with an operator that has not defined the op.pow method."""
         op = Pow(qp.U2(1, 1, 0), z=1.23)

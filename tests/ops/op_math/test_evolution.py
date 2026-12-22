@@ -312,7 +312,10 @@ class TestEvolution:  # pylint: disable=too-many-public-methods
 
         op = Evolution(qp.Z(0), -0.5)
 
-        pow_op = op.pow(2.5)
+        pow_ops = op.pow(2.5)
+        assert isinstance(pow_ops, list)
+        assert len(pow_ops) == 1
+        pow_op = pow_ops[0]
         qp.assert_equal(pow_op, Evolution(qp.Z(0), -0.5 * 2.5))
         assert type(pow_op) == Evolution  # pylint: disable=unidiomatic-typecheck
 

@@ -510,8 +510,11 @@ class TestMiscMethods:
         z = 0.3
 
         op = Exp(base, coeff)
-        pow_op = op.pow(z)
+        pow_ops = op.pow(z)
 
+        assert isinstance(pow_ops, list)
+        assert len(pow_ops) == 1
+        pow_op = pow_ops[0]
         assert isinstance(pow_op, Exp)
         assert pow_op.base is base
         assert pow_op.coeff == coeff * z
